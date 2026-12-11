@@ -15,15 +15,18 @@ export interface RoomSelectorProps {
 const STATUS_CONFIG: Record<ClassroomStatus, { label: string; badgeClass: string }> = {
   Slobodna: {
     label: 'Slobodna',
-    badgeClass: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30',
+    badgeClass:
+      'bg-emerald-500/15 text-emerald-800 dark:text-emerald-500 border-emerald-500/30',
   },
   Zauzeta: {
     label: 'Zauzeta',
-    badgeClass: 'bg-rose-500/15 text-rose-500 border-rose-500/30',
+    badgeClass:
+      'bg-rose-500/15 text-rose-800 dark:text-rose-400 border-rose-500/30',
   },
   Rezervisano: {
     label: 'Rezervisano',
-    badgeClass: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
+    badgeClass:
+      'bg-cyan-500/15 text-cyan-800 dark:text-cyan-400 border-cyan-500/30',
   },
 };
 

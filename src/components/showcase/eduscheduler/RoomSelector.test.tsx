@@ -40,7 +40,23 @@ describe('RoomSelector', () => {
 
     const roomButton = screen.getByRole('button', { name: /U1 Slobodna/ });
     expect(roomButton).toHaveClass('p-3');
-    expect(within(roomButton).getByText('Slobodna')).toHaveClass('shrink-0');
+    expect(within(roomButton).getByText('Slobodna')).toHaveClass(
+      'shrink-0',
+      'text-emerald-800',
+      'dark:text-emerald-500'
+    );
+    const occupiedRoom = screen.getByRole('button', { name: /A1 Zauzeta/ });
+    expect(within(occupiedRoom).getByText('Zauzeta')).toHaveClass(
+      'text-rose-800',
+      'dark:text-rose-400'
+    );
+    const reservedRoom = screen.getByRole('button', {
+      name: /U2 Rezervisano/,
+    });
+    expect(within(reservedRoom).getByText('Rezervisano')).toHaveClass(
+      'text-cyan-800',
+      'dark:text-cyan-400'
+    );
     fireEvent.click(roomButton);
     expect(handleRoomSelection).toHaveBeenCalledWith(classrooms[1]?.id);
 

@@ -23,3 +23,13 @@ export interface TVDemoStatus {
   readonly focusedItem: string;
   readonly lastAction: string;
 }
+
+export type TVNotification =
+  | {
+      readonly type: 'play';
+      readonly movie: TVMovieItem;
+    }
+  | {
+      readonly type: 'navigation';
+      readonly label: string;
+    };

@@ -54,12 +54,12 @@ export const TimetableGrid: React.FC<TimetableGridProps> = ({
           Nedeljni Raspored Nastave (08:15 - 20:00)
         </span>
         <span lang="sr-Latn" className="text-[11px] font-mono">
-          Izabrani termin: <strong className="text-primary">{selectedDay} {selectedPeriod.timeRange}</strong>
+          Izabrani termin: <strong className="text-blue-700 dark:text-blue-300">{selectedDay} {selectedPeriod.timeRange}</strong>
         </span>
       </div>
 
       <p lang="sr-Latn" className="flex items-center gap-1.5 text-xs text-muted-foreground sm:hidden">
-        <span className="font-semibold text-primary">{selectedRoomName}</span>
+        <span className="font-semibold text-blue-700 dark:text-blue-300">{selectedRoomName}</span>
         <span aria-hidden="true">•</span>
         <span>{selectedDay}</span>
         <span aria-hidden="true">•</span>
@@ -115,15 +115,15 @@ export const TimetableGrid: React.FC<TimetableGridProps> = ({
                           className={cn(
                             'p-2 rounded-lg border text-left flex flex-col justify-between min-h-[64px]',
                             isReserved
-                              ? 'border-cyan-500/30 bg-cyan-500/10 text-cyan-400'
-                              : 'border-rose-500/30 bg-rose-500/10 text-rose-500'
+                              ? 'border-cyan-500/30 bg-cyan-500/10 text-cyan-800 dark:text-cyan-400'
+                              : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-500'
                           )}
                         >
                           <div className="font-semibold text-[11px] leading-tight line-clamp-2">
                             <BookOpen className="w-2.5 h-2.5 inline mr-1 opacity-70" aria-hidden="true" />
                             {booking.title}
                           </div>
-                          <div className="flex items-center gap-1 text-[10px] opacity-80 mt-1">
+                          <div className="flex items-center gap-1 text-[10px] mt-1">
                             <User className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
                             <span lang="en" className="truncate">
                               {booking.professorName}
@@ -145,18 +145,18 @@ export const TimetableGrid: React.FC<TimetableGridProps> = ({
                           'w-full min-h-[64px] p-2 rounded-lg border border-dashed text-left flex flex-col justify-center items-center gap-1 transition-all text-xs',
                           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                           isSelected
-                            ? 'border-primary bg-primary/15 text-primary ring-1 ring-primary/40'
+                            ? 'border-primary bg-primary/15 text-blue-700 dark:text-blue-300 ring-1 ring-primary/40'
                             : 'border-border/60 hover:border-emerald-500/50 hover:bg-emerald-500/5 text-muted-foreground'
                         )}
                       >
                         {isSelected ? (
-                          <span className="font-semibold text-[11px] text-primary">
+                          <span className="font-semibold text-[11px] text-blue-700 dark:text-blue-300">
                             ✓ Izabrano
                           </span>
                         ) : (
                           <>
                             <Plus className="w-3.5 h-3.5 text-emerald-500 opacity-80" aria-hidden="true" />
-                            <span className="text-[10px] font-mono text-emerald-500 font-medium">
+                            <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-medium">
                               Slobodno
                             </span>
                           </>

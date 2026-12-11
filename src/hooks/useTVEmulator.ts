@@ -10,6 +10,7 @@ import type {
   TVNavSection,
   DPadDirection,
   TVDemoStatus,
+  TVNotification,
 } from '@/types/smart-tv';
 
 const TV_NAV_LABELS: Readonly<Record<TVNavSection, string>> = {
@@ -26,7 +27,7 @@ export interface UseTVEmulatorReturn {
   readonly demoStatus: TVDemoStatus;
   readonly isPoweredOn: boolean;
   readonly isKeyboardCapturing: boolean;
-  readonly selectedNotification: string | null;
+  readonly selectedNotification: TVNotification | null;
   readonly navigate: (direction: DPadDirection) => void;
   readonly setMovieFocusIndex: (index: number) => void;
   readonly setNavFocusSection: (section: TVNavSection) => void;
@@ -48,7 +49,8 @@ export function useTVEmulator(): UseTVEmulatorReturn {
   const [isPoweredOn, setIsPoweredOn] = useState<boolean>(true);
   const [isKeyboardCapturing, setIsKeyboardCapturing] = useState<boolean>(true);
   const [lastAction, setLastAction] = useState<string>('DEMO_READY');
-  const [selectedNotification, setSelectedNotification] = useState<string | null>(null);
+  const [selectedNotification, setSelectedNotification] =
+    useState<TVNotification | null>(null);
   const notificationTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -122,8 +124,11 @@ export function useTVEmulator(): UseTVEmulatorReturn {
     );
     setSelectedNotification(
       isMovieFocused
-        ? `Pokretanje: "${activeMovie.title}" (${activeMovie.rating}) • ${activeMovie.tag}`
-        : `Opening: ${TV_NAV_LABELS[focusState.navSection]}`
+        ? { type: 'play', movie: activeMovie }
+        : {
+            type: 'navigation',
+            label: TV_NAV_LABELS[focusState.navSection],
+          }
     );
     if (notificationTimeoutRef.current !== null) {
       clearTimeout(notificationTimeoutRef.current);

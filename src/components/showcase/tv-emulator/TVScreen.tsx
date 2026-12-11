@@ -2,7 +2,11 @@ import React from 'react';
 import { useLayoutEffect, useRef } from 'react';
 import { Play, Sparkles, Tv, Home, Film, Settings } from 'lucide-react';
 import { cn } from '@/utils/cn';
-import type { TVMovieItem, TVNavSection } from '@/types/smart-tv';
+import type {
+  TVMovieItem,
+  TVNavSection,
+  TVNotification,
+} from '@/types/smart-tv';
 import type { TVFocusState } from '@/services/tv/spatialNavigationEngine';
 
 export interface TVScreenProps {
@@ -10,7 +14,7 @@ export interface TVScreenProps {
   readonly movies: readonly TVMovieItem[];
   readonly focusState: TVFocusState;
   readonly activeMovie: TVMovieItem;
-  readonly notification: string | null;
+  readonly notification: TVNotification | null;
   readonly onMovieClick: (index: number) => void;
   readonly onMovieFocus: (index: number) => void;
   readonly onNavClick: (section: TVNavSection) => void;
@@ -85,7 +89,12 @@ export const TVScreen: React.FC<TVScreenProps> = ({
 
     if (targetScrollLeft === currentScrollLeft) return;
 
-    carousel.scrollTo({ left: targetScrollLeft, behavior: 'smooth' });
+    const shouldReduceMotion =
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    carousel.scrollTo({
+      left: targetScrollLeft,
+      behavior: shouldReduceMotion ? 'auto' : 'smooth',
+    });
   }, [focusState.movieIndex, focusState.zone, isPoweredOn, movies]);
 
   if (!isPoweredOn) {
@@ -181,7 +190,19 @@ export const TVScreen: React.FC<TVScreenProps> = ({
               className="absolute top-1 right-1 z-20 flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/95 text-white text-[10px] sm:top-4 sm:right-4 sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs font-medium shadow-xl animate-in fade-in duration-150"
             >
               <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-              <span>{notification}</span>
+              <span>
+                {notification.type === 'play' ? (
+                  <>
+                    <span lang="sr-Latn">Pokretanje:</span>{' '}
+                    <span lang="en">
+                      "{notification.movie.title}" ({notification.movie.rating}) •{' '}
+                      {notification.movie.tag}
+                    </span>
+                  </>
+                ) : (
+                  <span lang="en">Opening: {notification.label}</span>
+                )}
+              </span>
             </div>
           ) : null}
         </div>

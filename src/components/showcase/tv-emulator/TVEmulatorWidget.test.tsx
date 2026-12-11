@@ -299,6 +299,13 @@ describe('TVEmulatorWidget keyboard focus', () => {
     expect(screen.getByRole('status')).toHaveTextContent(
       'Pokretanje: "The Wild Robot"'
     );
+    const notification = screen.getByRole('status');
+    expect(notification.querySelector('[lang="sr-Latn"]')).toHaveTextContent(
+      'Pokretanje:'
+    );
+    expect(notification.querySelector('[lang="en"]')).toHaveTextContent(
+      '"The Wild Robot"'
+    );
     expect(screen.getByText('KEY_ENTER_STREAM')).toBeVisible();
   });
 
@@ -311,6 +318,9 @@ describe('TVEmulatorWidget keyboard focus', () => {
     await user.keyboard('{Enter}');
 
     expect(screen.getByRole('status')).toHaveTextContent('Opening: TV Shows');
+    expect(
+      screen.getByRole('status').querySelector('[lang="en"]')
+    ).toHaveTextContent('Opening: TV Shows');
     expect(screen.getByText('KEY_ENTER_NAV_TV')).toBeVisible();
   });
 
@@ -397,6 +407,28 @@ describe('TVEmulatorWidget keyboard focus', () => {
       '[data-tv-movie-index="1"]'
     );
     expect(focusedPoster?.getBoundingClientRect().right).toBe(164);
+  });
+
+  it('avoids smooth carousel scrolling when reduced motion is requested', async () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: true }))
+    );
+
+    try {
+      const user = userEvent.setup();
+      render(<TVEmulatorWidget />);
+      const { scrollToMock } = mockCarouselLayout(170);
+
+      await user.click(screen.getByRole('button', { name: 'Remote Right' }));
+
+      expect(scrollToMock).toHaveBeenCalledWith({
+        left: 36,
+        behavior: 'auto',
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('scrolls back left when keyboard navigation focuses an offscreen poster', async () => {

@@ -57,7 +57,27 @@ describe('EduSchedulerWidget', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Rezerviši Termin' }));
 
     const conflictAlert = await screen.findByRole('alert');
+    expect(conflictAlert).toHaveClass('text-red-700', 'dark:text-red-300');
     expect(conflictAlert.querySelector('span[lang="sr-Latn"]')).toBeInTheDocument();
     expect(conflictAlert.querySelector('strong[lang="sr-Latn"]')).toBeInTheDocument();
+  });
+
+  it('uses theme-specific contrast colors for successful booking feedback', async () => {
+    render(<EduSchedulerWidget />);
+    await screen.findAllByText('Sample Professor');
+
+    fireEvent.click(screen.getByRole('button', { name: /U1 Slobodna/ }));
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'Izaberi Ponedeljak, 08:15 - 10:00',
+      })
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Rezerviši Termin' }));
+
+    const successMessage = await screen.findByText(/Uspešno rezervisana/);
+    expect(successMessage.parentElement).toHaveClass(
+      'text-emerald-700',
+      'dark:text-emerald-500'
+    );
   });
 });

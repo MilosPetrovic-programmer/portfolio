@@ -47,6 +47,18 @@ describe('TimetableGrid', () => {
       )
     ).toHaveTextContent('10:15 - 12:00');
 
+    expect(screen.getByText('✓ Izabrano')).toHaveClass(
+      'text-blue-700',
+      'dark:text-blue-300'
+    );
+
+    const availableLabel = screen.getAllByText('Slobodno')[0];
+    if (!availableLabel) throw new Error('Expected available timetable slots');
+    expect(availableLabel).toHaveClass(
+      'text-emerald-700',
+      'dark:text-emerald-400'
+    );
+
     const selectedSlot = screen.getByRole('button', {
       name: 'Izaberi Utorak, 10:15 - 12:00',
     });
@@ -118,5 +130,36 @@ describe('TimetableGrid', () => {
       'lang',
       'en'
     );
+  });
+
+  it('uses accessible theme-specific text colors for both reservation states', () => {
+    const occupiedReservation = INITIAL_ATVSS_RESERVATIONS[0];
+    const reservedReservation = INITIAL_ATVSS_RESERVATIONS[2];
+    const selectedPeriod = TIMETABLE_PERIODS[0];
+    if (!occupiedReservation || !reservedReservation || !selectedPeriod) {
+      throw new Error('Timetable fixtures are missing');
+    }
+
+    render(
+      <TimetableGrid
+        weekDays={WEEK_DAYS}
+        periods={TIMETABLE_PERIODS}
+        reservations={[occupiedReservation, reservedReservation]}
+        selectedRoomName={occupiedReservation.roomName}
+        selectedDay={occupiedReservation.day}
+        selectedPeriod={selectedPeriod}
+        onSelectSlot={() => undefined}
+      />
+    );
+
+    expect(
+      screen.getByText(occupiedReservation.title).parentElement
+    ).toHaveClass('text-rose-700', 'dark:text-rose-500');
+    expect(
+      screen.getByText(reservedReservation.title).parentElement
+    ).toHaveClass('text-cyan-800', 'dark:text-cyan-400');
+    screen.getAllByText('Sample Professor').forEach((professor) => {
+      expect(professor.parentElement).not.toHaveClass('opacity-80');
+    });
   });
 });

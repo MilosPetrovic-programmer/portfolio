@@ -114,7 +114,7 @@ export const EduSchedulerWidget: React.FC = () => {
         <div
           role="status"
           aria-live="polite"
-          className="flex items-center gap-2 p-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 text-sm"
+          className="flex items-center gap-2 p-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-500 text-sm"
         >
           <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span lang="sr-Latn">{successMessage}</span>
@@ -156,7 +156,7 @@ export const EduSchedulerWidget: React.FC = () => {
             onClick={toggleSimulateConflict}
             className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs transition-all ${
               isSimulatingConflict
-                ? 'bg-destructive/15 border-destructive/40 text-destructive font-semibold'
+                ? 'bg-destructive/15 border-destructive/40 text-red-700 dark:text-red-300 font-semibold'
                 : 'bg-surface border-border text-muted-foreground hover:bg-surface-hover'
             }`}
           >
