@@ -21,7 +21,7 @@ export const App: React.FC = () => {
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="relative overflow-hidden border-b border-border/60 py-20 sm:py-28 bg-gradient-to-b from-background via-surface/40 to-background">
+        <section className="relative overflow-hidden py-20 sm:py-28 bg-gradient-to-b from-background via-surface/40 to-background">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-mono font-medium bg-primary/10 text-primary border border-primary/20 mb-6">

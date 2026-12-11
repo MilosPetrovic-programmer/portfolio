@@ -19,7 +19,13 @@ export const SectionShell: React.FC<SectionShellProps> = ({
   className,
 }) => {
   return (
-    <section id={id} className={cn('py-12 sm:py-16 scroll-mt-20', className)}>
+    <section
+      id={id}
+      className={cn(
+        'scroll-mt-24 border-t border-border/50 py-14 sm:py-16',
+        className
+      )}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <header className="mb-8">
           {badge ? (

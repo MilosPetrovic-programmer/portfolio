@@ -5,144 +5,148 @@ import {
   useActiveSection,
 } from './useActiveSection';
 
-class MockIntersectionObserver implements IntersectionObserver {
-  public static instance: MockIntersectionObserver | null = null;
-  public readonly root: Element | Document | null = null;
-  public readonly rootMargin = '0px';
-  public readonly thresholds = [0];
-  private readonly callback: IntersectionObserverCallback;
-
-  public constructor(callback: IntersectionObserverCallback) {
-    this.callback = callback;
-    MockIntersectionObserver.instance = this;
-  }
-
-  public observe(): void {}
-  public unobserve(): void {}
-  public disconnect = vi.fn();
-  public takeRecords(): IntersectionObserverEntry[] {
-    return [];
-  }
-
-  public emit(entries: readonly IntersectionObserverEntry[]): void {
-    this.callback([...entries], this);
-  }
+function createRect(top: number, bottom: number): DOMRect {
+  return {
+    top,
+    bottom,
+    left: 0,
+    right: 800,
+    width: 800,
+    height: bottom - top,
+    x: 0,
+    y: top,
+    toJSON: () => ({}),
+  };
 }
 
-function createEntry(
-  target: HTMLElement,
-  isIntersecting: boolean
-): IntersectionObserverEntry {
-  return {
-    target,
-    isIntersecting,
-    intersectionRatio: isIntersecting ? 1 : 0,
-    boundingClientRect: target.getBoundingClientRect(),
-    intersectionRect: target.getBoundingClientRect(),
-    rootBounds: null,
-    time: 0,
-  };
+function setPagePosition(scrollY: number, scrollHeight: number): void {
+  Object.defineProperty(window, 'scrollY', {
+    configurable: true,
+    value: scrollY,
+  });
+  Object.defineProperty(window, 'innerHeight', {
+    configurable: true,
+    value: 800,
+  });
+  Object.defineProperty(document.documentElement, 'scrollHeight', {
+    configurable: true,
+    value: scrollHeight,
+  });
 }
 
 describe('useActiveSection', () => {
   afterEach(() => {
-    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
     document.body.innerHTML = '';
-    MockIntersectionObserver.instance = null;
   });
 
-  it('selects the section at the activation offset consistently and disconnects', () => {
-    vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
+  it('tracks every portfolio section as it crosses the sticky-header activation line', () => {
+    const header = document.createElement('header');
+    document.body.appendChild(header);
+    vi.spyOn(header, 'getBoundingClientRect').mockReturnValue(createRect(0, 64));
+    setPagePosition(0, 5000);
 
-    const firstSection = document.createElement('section');
-    firstSection.id = 'credentials';
-    const secondSection = document.createElement('section');
-    secondSection.id = 'eduscheduler';
-    document.body.append(firstSection, secondSection);
-
-    vi.spyOn(firstSection, 'getBoundingClientRect').mockReturnValue({
-      top: 20,
-      bottom: 320,
-      left: 0,
-      right: 300,
-      width: 300,
-      height: 300,
-      x: 0,
-      y: 20,
-      toJSON: () => ({}),
-    });
-    vi.spyOn(secondSection, 'getBoundingClientRect').mockReturnValue({
-      top: 80,
-      bottom: 480,
-      left: 0,
-      right: 300,
-      width: 300,
-      height: 400,
-      x: 0,
-      y: 80,
-      toJSON: () => ({}),
+    const sectionElements = PORTFOLIO_SECTION_IDS.map((id) => {
+      const section = document.createElement('section');
+      section.id = id;
+      document.body.appendChild(section);
+      vi.spyOn(section, 'getBoundingClientRect').mockReturnValue(
+        createRect(-500, -100)
+      );
+      return section;
     });
 
-    const { result, unmount } = renderHook(() =>
-      useActiveSection(['credentials', 'eduscheduler'])
+    const { result } = renderHook(() => useActiveSection(PORTFOLIO_SECTION_IDS));
+
+    PORTFOLIO_SECTION_IDS.forEach((sectionId, activeIndex) => {
+      sectionElements.forEach((section, index) => {
+        const bounds =
+          index < activeIndex
+            ? createRect(-400, -20)
+            : index === activeIndex
+              ? createRect(80, 400)
+              : createRect(450, 900);
+        vi.spyOn(section, 'getBoundingClientRect').mockReturnValue(bounds);
+      });
+
+      act(() => {
+        window.dispatchEvent(new Event('scroll'));
+      });
+
+      expect(result.current).toBe(sectionId);
+    });
+  });
+
+  it('selects Contact at the bottom of the page even when its section is short', () => {
+    const header = document.createElement('header');
+    document.body.appendChild(header);
+    vi.spyOn(header, 'getBoundingClientRect').mockReturnValue(createRect(0, 64));
+
+    const sections = PORTFOLIO_SECTION_IDS.map((id) => {
+      const section = document.createElement('section');
+      section.id = id;
+      document.body.appendChild(section);
+      vi.spyOn(section, 'getBoundingClientRect').mockReturnValue(
+        createRect(-500, -100)
+      );
+      return section;
+    });
+    const contact = sections[sections.length - 1];
+    if (!contact) throw new Error('Contact section fixture is unavailable');
+
+    vi.spyOn(contact, 'getBoundingClientRect').mockReturnValue(
+      createRect(500, 700)
     );
+    setPagePosition(3200, 4000);
+
+    const { result } = renderHook(() => useActiveSection(PORTFOLIO_SECTION_IDS));
 
     act(() => {
-      MockIntersectionObserver.instance?.emit([
-        createEntry(firstSection, true),
-        createEntry(secondSection, true),
-      ]);
+      window.dispatchEvent(new Event('scroll'));
     });
 
-    expect(result.current).toBe('eduscheduler');
+    expect(result.current).toBe('contact');
+  });
 
+  it('removes scroll and resize listeners when unmounted', () => {
+    const section = document.createElement('section');
+    section.id = 'experience';
+    document.body.appendChild(section);
+    const removeEventListener = vi.spyOn(window, 'removeEventListener');
+
+    const { unmount } = renderHook(() => useActiveSection(['experience']));
     unmount();
-    expect(MockIntersectionObserver.instance?.disconnect).toHaveBeenCalledOnce();
+
+    expect(removeEventListener).toHaveBeenCalledWith(
+      'scroll',
+      expect.any(Function)
+    );
+    expect(removeEventListener).toHaveBeenCalledWith(
+      'resize',
+      expect.any(Function)
+    );
   });
 
-  it('tracks the newly added experience and skills sections', () => {
-    vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
-
-    const experienceSection = document.createElement('section');
-    experienceSection.id = 'experience';
-    const skillsSection = document.createElement('section');
-    skillsSection.id = 'skills';
-    document.body.append(experienceSection, skillsSection);
-
-    vi.spyOn(experienceSection, 'getBoundingClientRect').mockReturnValue({
-      top: 20,
-      bottom: 320,
-      left: 0,
-      right: 300,
-      width: 300,
-      height: 300,
-      x: 0,
-      y: 20,
-      toJSON: () => ({}),
-    });
-    vi.spyOn(skillsSection, 'getBoundingClientRect').mockReturnValue({
-      top: 80,
-      bottom: 480,
-      left: 0,
-      right: 300,
-      width: 300,
-      height: 400,
-      x: 0,
-      y: 80,
-      toJSON: () => ({}),
-    });
-
-    const { result } = renderHook(() =>
-      useActiveSection(PORTFOLIO_SECTION_IDS)
+  it('only updates active state when the section changes', () => {
+    const section = document.createElement('section');
+    section.id = 'experience';
+    document.body.appendChild(section);
+    vi.spyOn(section, 'getBoundingClientRect').mockReturnValue(
+      createRect(80, 400)
     );
+    setPagePosition(0, 5000);
+    const renderActiveSection = vi.fn(() =>
+      useActiveSection(['experience'])
+    );
+    const { result } = renderHook(renderActiveSection);
+    const renderCount = renderActiveSection.mock.calls.length;
 
     act(() => {
-      MockIntersectionObserver.instance?.emit([
-        createEntry(experienceSection, true),
-        createEntry(skillsSection, true),
-      ]);
+      window.dispatchEvent(new Event('scroll'));
+      window.dispatchEvent(new Event('resize'));
     });
 
-    expect(result.current).toBe('skills');
+    expect(result.current).toBe('experience');
+    expect(renderActiveSection).toHaveBeenCalledTimes(renderCount);
   });
 });

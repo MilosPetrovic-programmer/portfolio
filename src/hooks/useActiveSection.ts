@@ -10,75 +10,67 @@ export const PORTFOLIO_SECTION_IDS = [
 ] as const;
 
 const NAVIGATION_ACTIVATION_OFFSET = 96;
+const HEADER_CLEARANCE_PX = 32;
+const PAGE_BOTTOM_TOLERANCE_PX = 2;
 
 export function useActiveSection(sectionIds: readonly string[]): string | null {
   const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return;
-
     const sections = sectionIds
       .map((id) => document.getElementById(id))
       .filter((section): section is HTMLElement => section !== null);
 
     if (sections.length === 0) return;
 
-    const intersectingSections = new Set<HTMLElement>();
-
     const updateActiveSection = (): void => {
-      const visibleSections = [...intersectingSections];
-      const containingOffsetSection = visibleSections
-        .filter((section) => {
-          const bounds = section.getBoundingClientRect();
-          return (
-            bounds.top <= NAVIGATION_ACTIVATION_OFFSET &&
-            bounds.bottom > NAVIGATION_ACTIVATION_OFFSET
-          );
-        })
-        .sort(
-          (first, second) =>
-            second.getBoundingClientRect().top -
-            first.getBoundingClientRect().top
-        )[0];
+      const lastSection = sections[sections.length - 1];
+      const scrollPosition = window.scrollY + window.innerHeight;
+      const pageBottom = document.documentElement.scrollHeight;
 
-      const closestSection = visibleSections
-        .map((section) => ({
-          section,
-          distance:
-            section.getBoundingClientRect().top > NAVIGATION_ACTIVATION_OFFSET
-              ? section.getBoundingClientRect().top - NAVIGATION_ACTIVATION_OFFSET
-              : NAVIGATION_ACTIVATION_OFFSET -
-                section.getBoundingClientRect().bottom,
-        }))
-        .sort((first, second) => first.distance - second.distance)[0]?.section;
+      if (
+        lastSection &&
+        scrollPosition >= pageBottom - PAGE_BOTTOM_TOLERANCE_PX
+      ) {
+        setActiveSectionId((current) =>
+          current === lastSection.id ? current : lastSection.id
+        );
+        return;
+      }
 
-      const activeSection = containingOffsetSection ?? closestSection;
-      setActiveSectionId(activeSection?.id ?? null);
+      const headerBottom =
+        document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+      const activationOffset = Math.max(
+        NAVIGATION_ACTIVATION_OFFSET,
+        headerBottom + HEADER_CLEARANCE_PX
+      );
+      const sectionBounds = sections.map((section) => ({
+        section,
+        bounds: section.getBoundingClientRect(),
+      }));
+
+      const containingSections = sectionBounds.filter(
+        ({ bounds }) =>
+          bounds.top <= activationOffset && bounds.bottom > activationOffset
+      );
+      const activeSection =
+        containingSections[containingSections.length - 1]?.section ??
+        sectionBounds.find(({ bounds }) => bounds.top > activationOffset)
+          ?.section ??
+        sectionBounds[sectionBounds.length - 1]?.section;
+
+      setActiveSectionId((current) =>
+        current === activeSection?.id ? current : (activeSection?.id ?? null)
+      );
     };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const section = entry.target;
-          if (!(section instanceof HTMLElement)) return;
-
-          if (entry.isIntersecting) {
-            intersectingSections.add(section);
-          } else {
-            intersectingSections.delete(section);
-          }
-        });
-
-        updateActiveSection();
-      },
-      { threshold: 0 }
-    );
-
-    sections.forEach((section) => observer.observe(section));
+    updateActiveSection();
+    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    window.addEventListener('resize', updateActiveSection);
 
     return () => {
-      observer.disconnect();
-      intersectingSections.clear();
+      window.removeEventListener('scroll', updateActiveSection);
+      window.removeEventListener('resize', updateActiveSection);
     };
   }, [sectionIds]);
 
