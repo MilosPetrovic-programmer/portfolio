@@ -1,69 +1,98 @@
-import React, { useState } from 'react';
-import { ShieldAlert, CheckCircle2, RotateCcw, CalendarPlus, Zap } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { CheckCircle2, RotateCcw, CalendarPlus, Zap, ShieldAlert, School } from 'lucide-react';
 import { Card } from '@/components/common/Card';
 import { Button } from '@/components/common/Button';
 import { useEduScheduler } from '@/hooks/useEduScheduler';
 import { RoomSelector } from './RoomSelector';
-import { TimeSlotGrid } from './TimeSlotGrid';
+import { TimetableGrid } from './TimetableGrid';
 import { ConflictBanner } from './ConflictBanner';
 
 export const EduSchedulerWidget: React.FC = () => {
   const {
-    classrooms,
+    floors,
+    activeFloor,
+    floorClassrooms,
     selectedRoom,
+    weekDays,
+    selectedDay,
+    timetablePeriods,
+    selectedPeriod,
     reservations,
     isPending,
     conflictError,
-    selectedStartHour,
-    selectedEndHour,
     isSimulatingConflict,
+    setActiveFloor,
     setSelectedRoomId,
-    setSelectedHours,
+    setSelectedDay,
+    setSelectedPeriod,
     toggleSimulateConflict,
     dismissConflict,
     bookSlot,
     resetSchedule,
   } = useEduScheduler();
 
-  const [courseTitle, setCourseTitle] = useState<string>('Advanced Systems Architecture');
+  const [subjectTitle, setSubjectTitle] = useState<string>('Distribuirani Sistemi & Cloud');
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!successMessage) return;
+
+    const timeoutId = window.setTimeout(() => {
+      setSuccessMessage(null);
+    }, 4000);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, [successMessage]);
 
   const handleBook = async (): Promise<void> => {
     setSuccessMessage(null);
-    const ok = await bookSlot(courseTitle, 'Miloš Petrović');
+    const ok = await bookSlot(subjectTitle, 'Sample Professor');
     if (ok) {
       setSuccessMessage(
-        `Successfully booked ${selectedRoom.name} for ${selectedStartHour}:00 - ${selectedEndHour}:00!`
+        `Uspešno rezervisana ${selectedRoom.name} za ${selectedDay} (${selectedPeriod.timeRange})!`
       );
-      setTimeout(() => setSuccessMessage(null), 4000);
     }
   };
 
   return (
-    <Card variant="surface" className="flex flex-col gap-6">
+    <Card variant="surface" className="flex flex-col gap-6 p-6 sm:p-8">
+      {/* Portfolio demo header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h3 className="font-bold text-foreground text-xl">EduScheduler Interactive Grid</h3>
-            <span className="text-xs font-mono px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
-              Live Simulation
-            </span>
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <School className="w-5 h-5" aria-hidden="true" />
           </div>
-          <p className="text-xs text-muted-foreground mt-1">
-            Simulates PHP 8.x REST API transactions, sub-millisecond interval collision math, and optimistic rollback.
-          </p>
+          <div>
+            <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
+              <h3 className="font-bold text-foreground text-lg sm:text-xl">
+                EduScheduler Portfolio Demo
+              </h3>
+              <span className="shrink-0 rounded border border-primary/20 bg-primary/10 px-2 py-0.5 text-[11px] font-mono text-primary">
+                Sample schedule
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Interactive portfolio demo only. Reservations are in-memory sample data, not real institutional bookings, and this demo is not connected to the original PHP backend or MariaDB database.
+            </p>
+          </div>
         </div>
+
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={resetSchedule} className="text-xs gap-1.5">
+          <Button variant="outline" size="sm" onClick={resetSchedule} className="h-11 gap-1.5 px-3 text-xs">
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            Reset Schedule
+            Resetuj Raspored
           </Button>
         </div>
       </div>
 
       <RoomSelector
-        classrooms={classrooms}
+        floors={floors}
+        activeFloor={activeFloor}
+        classrooms={floorClassrooms}
         selectedRoomId={selectedRoom.id}
+        onSelectFloor={setActiveFloor}
         onSelectRoom={setSelectedRoomId}
       />
 
@@ -75,66 +104,83 @@ export const EduSchedulerWidget: React.FC = () => {
         />
       ) : null}
 
+      {isPending ? (
+        <p role="status" aria-live="polite" className="sr-only">
+          Reserving the selected classroom and time slot.
+        </p>
+      ) : null}
+
       {successMessage ? (
-        <div className="flex items-center gap-2 p-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 text-sm">
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-2 p-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 text-sm"
+        >
           <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>{successMessage}</span>
         </div>
       ) : null}
 
-      <TimeSlotGrid
+      <TimetableGrid
+        weekDays={weekDays}
+        periods={timetablePeriods}
         reservations={reservations}
-        selectedStartHour={selectedStartHour}
-        selectedEndHour={selectedEndHour}
-        onSelectSlot={setSelectedHours}
+        selectedRoomName={selectedRoom.code}
+        selectedDay={selectedDay}
+        selectedPeriod={selectedPeriod}
+        onSelectSlot={(day, period) => {
+          setSelectedDay(day);
+          setSelectedPeriod(period);
+        }}
       />
 
-      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 pt-2 border-t border-border/60">
+      {/* Booking Form Footer */}
+      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 pt-3 border-t border-border/60">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2">
-            <label htmlFor="course-title" className="text-xs font-medium text-muted-foreground">
-              Course Title:
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="subject-title" className="text-xs font-medium text-muted-foreground">
+              Predmet / Aktivnost:
             </label>
             <input
-              id="course-title"
+              id="subject-title"
               type="text"
-              value={courseTitle}
-              onChange={(e) => setCourseTitle(e.target.value)}
-              className="h-9 px-3 text-sm rounded-lg border border-border bg-background text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              value={subjectTitle}
+              onChange={(e) => setSubjectTitle(e.target.value)}
+              className="h-11 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:w-64 sm:text-sm"
             />
           </div>
 
           <button
             type="button"
             onClick={toggleSimulateConflict}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border transition-all ${
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs transition-all ${
               isSimulatingConflict
                 ? 'bg-destructive/15 border-destructive/40 text-destructive font-semibold'
                 : 'bg-surface border-border text-muted-foreground hover:bg-surface-hover'
             }`}
           >
             <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
-            Simulate 409 Conflict Collision
+            Simuliraj demo konflikt
           </button>
         </div>
 
         <div className="flex items-center gap-3 justify-end">
-          <div className="text-xs text-muted-foreground text-right hidden sm:block">
-            Target Slot: <strong className="text-foreground">{`${selectedStartHour}:00 - ${selectedEndHour}:00`}</strong>
+          <div className="text-xs text-muted-foreground text-right hidden sm:block font-mono">
+            {selectedRoom.code} • {selectedDay} • {selectedPeriod.timeRange}
           </div>
           <Button
             variant="primary"
             size="md"
             isLoading={isPending}
             onClick={handleBook}
-            className="gap-2"
+            className="h-11 gap-2 text-xs"
           >
             {isPending ? (
               <Zap className="w-4 h-4 animate-spin" aria-hidden="true" />
             ) : (
               <CalendarPlus className="w-4 h-4" aria-hidden="true" />
             )}
-            Book Classroom Slot
+            Rezerviši Termin
           </Button>
         </div>
       </div>

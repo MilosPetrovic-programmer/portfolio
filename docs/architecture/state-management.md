@@ -77,36 +77,8 @@ Zustand is chosen for application-wide UI state because:
 - Decoupled from React lifecycle (accessible inside callbacks and services outside the render loop).
 - Minimal bundle impact (< 1.2 KB).
 
-### 3.1. TV Emulator Machine State
-The Smart TV emulator manages its internal hardware emulation state (D-Pad focus node, volume, power state, resolution simulation) via a dedicated Zustand store:
-
-```typescript
-import { create } from 'zustand';
-
-export interface TVEmulatorState {
-  readonly isPoweredOn: boolean;
-  readonly activeFocusId: string;
-  readonly activeRoute: string;
-  readonly simulatedFPS: number;
-  readonly memoryUsageMB: number;
-  readonly setPoweredOn: (power: boolean) => void;
-  readonly setFocusId: (id: string) => void;
-  readonly navigateRoute: (route: string) => void;
-  readonly updateMetrics: (fps: number, memoryMB: number) => void;
-}
-
-export const useTVEmulatorStore = create<TVEmulatorState>((set) => ({
-  isPoweredOn: true,
-  activeFocusId: 'hero-banner',
-  activeRoute: '/home',
-  simulatedFPS: 60,
-  memoryUsageMB: 42.5,
-  setPoweredOn: (power) => set({ isPoweredOn: power }),
-  setFocusId: (id) => set({ activeFocusId: id }),
-  navigateRoute: (route) => set({ activeRoute: route }),
-  updateMetrics: (fps, memoryMB) => set({ simulatedFPS: fps, memoryUsageMB: memoryMB }),
-}));
-```
+### 3.1. React TV Navigation Demo State
+The TV-style portfolio demonstration keeps its power state, keyboard-capture preference, virtual focus, and selection notification in the `useTVEmulator` React hook. Pure focus transitions are calculated by `calculateNextTVFocus`. Its status panel reports the focused area/item and last interaction; it does not use a separate state library or expose simulated FPS, memory, or draw-call values.
 
 ---
 

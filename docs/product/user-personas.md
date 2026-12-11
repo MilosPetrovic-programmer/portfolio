@@ -38,20 +38,17 @@ To ensure the portfolio delivers immediate impact and converts visits into high-
 * **Portfolio Journey:**
   - Inspects code patterns, hooks, and services in the repository.
   - Tests keyboard accessibility, focus rings, and responsiveness.
-  - Evaluates custom algorithms (interval tree collision detection).
+  - Reviews how scheduling conflicts are detected and reported.
 
-### Persona 3: Stefan — Connected TV / Embedded Systems Lead
-* **Role:** Engineering Manager or Lead at an OTT streaming / Smart TV device company.
+### Persona 3: Stefan — Smart TV Frontend Hiring Lead
+* **Role:** Hiring lead evaluating frontend candidates with Smart TV experience.
 * **Goals:**
-  - Identify rare talent proficient in 10-foot UI development and low-resource environments.
-  - Validate understanding of LightningJS, WebGL/Canvas rendering, and remote control input.
-* **Key Pain Points:**
-  - Web developers who attempt to use standard DOM on low-power TV chips and cause 15 FPS stutter.
-  - Lack of appreciation for texture memory pooling and garbage collection constraints.
+  - Understand the candidate's professional LightningJS and Smart TV experience.
+  - Review a clearly identified React demonstration of D-pad navigation and virtual focus.
 * **Portfolio Journey:**
-  - Interacts with the live browser-based Smart TV emulator using keyboard arrow keys.
-  - Inspects the telemetry HUD (FPS, memory pool, draw calls).
-  - Reads the Smart TV Architecture Deep-Dive.
+  - Uses keyboard input or the on-screen remote to explore the React-based TV interface.
+  - Reviews its current focus and interaction state without interpreting it as device telemetry.
+  - Reads how the browser demo differs from the candidate's professional Smart TV work.
 
 ### Persona 4: Sarah — Senior Technical Recruiter
 * **Role:** Executive Technical Talent Partner specializing in Senior/Staff engineering hires.

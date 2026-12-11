@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mail, Github, Linkedin, Shield } from 'lucide-react';
+import { Mail, Github, Linkedin } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   return (
@@ -7,36 +7,37 @@ export const Footer: React.FC = () => {
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="flex flex-col items-center md:items-start gap-1 text-center md:text-left">
           <span className="font-bold text-foreground text-sm">
-            Miloš Petrović — Software Engineer (Master&apos;s Degree)
+            Miloš Petrović — Junior Frontend Developer
           </span>
-          <span className="text-xs text-muted-foreground flex items-center gap-1.5">
-            <Shield className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
-            Zero-`any` Architecture • High-Scale Systems &amp; Embedded 10-Foot UI
+          <span className="text-xs text-muted-foreground">
+            React • TypeScript • Smart TV interfaces
           </span>
         </div>
 
-        <div className="flex items-center gap-6 text-xs text-muted-foreground">
+        <div className="flex w-full max-w-full flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs text-muted-foreground md:w-auto md:justify-end">
           <a
             href="mailto:milos.petrovic.programer@gmail.com"
-            className="flex items-center gap-1.5 hover:text-foreground transition-colors"
+            className="flex min-w-0 max-w-full items-center gap-1.5 hover:text-foreground transition-colors"
           >
             <Mail className="w-4 h-4 text-primary" aria-hidden="true" />
-            <span>milos.petrovic.programer@gmail.com</span>
+            <span className="break-all sm:break-normal">
+              milos.petrovic.programer@gmail.com
+            </span>
           </a>
           <a
-            href="https://github.com"
+            href="https://github.com/MilosPetrovic-programmer"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 hover:text-foreground transition-colors"
+            className="flex shrink-0 items-center gap-1.5 hover:text-foreground transition-colors"
           >
             <Github className="w-4 h-4" aria-hidden="true" />
             <span>GitHub</span>
           </a>
           <a
-            href="https://linkedin.com"
+            href="https://www.linkedin.com/in/milos-petrovic-programmer/"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 hover:text-foreground transition-colors"
+            className="flex shrink-0 items-center gap-1.5 hover:text-foreground transition-colors"
           >
             <Linkedin className="w-4 h-4 text-blue-500" aria-hidden="true" />
             <span>LinkedIn</span>

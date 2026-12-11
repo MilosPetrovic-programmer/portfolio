@@ -28,10 +28,10 @@ src/components/
 │   │   ├── TimeSlotCell.tsx
 │   │   ├── ConflictWarningBanner.tsx
 │   │   └── ReservationDetailsDrawer.tsx
-│   └── tv-emulator/    # Smart TV LightningJS emulator components
-│       ├── TVFrame.tsx
+│   └── tv-emulator/    # React-based Smart TV navigation demo
+│       ├── TVScreen.tsx
 │       ├── TVRemoteControl.tsx
-│       └── CanvasViewport.tsx
+│       └── TVDemoStatusPanel.tsx
 ```
 
 ---
@@ -114,4 +114,4 @@ Accessibility is treated as a first-class architectural requirement, not an afte
   - Prevent inline object or array literals in frequently updated props.
   - Wrap hot collection items in `React.memo` only when profiling demonstrates measurable re-render bottlenecks.
   - Utilize virtualized scrolling (`@tanstack/react-virtual`) if calendar day views exceed 100 simultaneous event blocks.
-* **Canvas Isolation:** The Smart TV canvas engine runs within an isolated `<canvas>` context decoupled from the React virtual DOM tree, avoiding unnecessary React reconciliation cycles during 60 FPS animation ticks.
+* **TV Navigation Demo:** The Smart TV-style interface is rendered with React DOM elements. Its virtual focus and navigation state are application state; it does not use a separate canvas renderer or collect device performance metrics.

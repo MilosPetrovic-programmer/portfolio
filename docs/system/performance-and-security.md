@@ -8,39 +8,25 @@
 
 ## 1. High-Performance Engineering Philosophy
 
-Engineering high-performance web applications requires applying the rigorous discipline learned from **Smart TV development** (where memory is limited to < 512 MB and CPUs are throttled) to standard web browsers:
-1. **Zero Wasted Cycles:** Eliminate redundant render passes and garbage collection pauses.
-2. **Predictable Frame Budgets:** Maintain an unyielding 60 FPS (16.6ms per frame) during interactions.
-3. **Lean Bundles:** Minimize initial asset weight to achieve sub-second LCP.
+Engineering high-performance web applications requires measured improvements and clear reporting:
+1. **Avoid Unnecessary Work:** Reduce redundant rendering and expensive operations where profiling identifies them.
+2. **Measure Before Claiming:** Report browser or device performance only with repeatable measurements and documented conditions.
+3. **Lean Bundles:** Minimize initial asset weight and validate loading performance with appropriate tools.
+
+The React-based TV navigation demo does not reproduce the LightningJS runtime and does not collect device performance metrics.
 
 ---
 
 ## 2. Performance Engineering Rules
 
-### 2.1. 60 FPS Frame Budget & Animation Rules
-* **GPU-Accelerated Compositing:** All visual transitions and animations must strictly utilize CSS properties that trigger GPU composition only: `transform` and `opacity`.
-* **Never Animate Layout Properties:** Properties like `width`, `height`, `top`, `left`, `margin`, or `padding` trigger layout reflows and paint recalculations, dropping frames.
-* **Canvas Loop Isolation:**
-  - The Smart TV emulator render loop runs inside a dedicated `requestAnimationFrame` loop decoupled from React's fiber scheduler.
-  - No object allocations (e.g., `new Point()`, `{ x, y }`) are allowed inside the render loop to prevent V8 / JavaScriptCore garbage collection stutters.
+### 2.1. Rendering & Animation Rules
+* Prefer `transform` and `opacity` for frequent visual transitions; profile before making rendering-performance claims.
+* Avoid animating layout properties such as `width`, `height`, `top`, `left`, `margin`, or `padding` when they cause unnecessary layout work.
+* The React TV navigation demo uses browser DOM rendering and does not have a dedicated canvas or LightningJS render loop.
 
-### 2.2. Memory Management & Texture Lifecycle (Smart TV Principles)
-Inspired by LightningJS texture management rules:
-* **Texture Recycling:** Canvas image textures are held in a pool with an LRU (Least Recently Used) cache eviction policy.
-* **Cleanup on Unmount:** Components that mount timers, event listeners, or WebGL contexts must clean them up in their teardown hooks:
-  ```typescript
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent): void => {
-      spatialNavService.handleInput(e.key);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-
-    return (): void => {
-      window.removeEventListener('keydown', handleKeyDown);
-      spatialNavService.dispose(); // Free textures and cancel RAF loops
-    };
-  }, []);
-  ```
+### 2.2. Resource & Lifecycle Cleanup
+* Do not claim texture pooling, device memory budgets, or garbage-collection behavior unless the implementation and measurements support those claims.
+* Clear timers and remove event listeners when their owning component or hook unmounts.
 
 ### 2.3. Code Splitting & Bundle Optimization
 * **Route & Feature Lazy-Loading:** The EduScheduler interactive sandbox and the Smart TV canvas emulator are loaded via `React.lazy()` with suspense boundaries:

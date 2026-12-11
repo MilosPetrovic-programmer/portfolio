@@ -49,7 +49,7 @@ Before any version of the portfolio is deployed to production, it must successfu
 - [ ] **Largest Contentful Paint (LCP):** Under **1.2 seconds** on 4G fast network throttling.
 - [ ] **Interaction to Next Paint (INP):** Under **100 milliseconds** during all clicks and drag gestures.
 - [ ] **Cumulative Layout Shift (CLS):** Exactly **0.00** (zero visual shifts during load).
-- [ ] **Canvas Engine Frame Rate:** Smart TV sandbox maintains a steady **60 FPS** during rapid D-pad cycling.
+- [ ] **TV Navigation Demo:** D-pad/keyboard focus transitions, remote controls, and carousel scrolling work; the demo makes clear that it reports no device performance metrics.
 
 ### 3.4. Accessibility (WCAG 2.1 Level AA)
 - [ ] **Keyboard Navigation:** Every interactive element is reachable and operable via keyboard (`Tab`, `Shift+Tab`, `Enter`, `Space`, `Escape`).

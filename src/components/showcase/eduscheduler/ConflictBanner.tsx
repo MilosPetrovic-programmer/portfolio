@@ -15,7 +15,7 @@ export const ConflictBanner: React.FC<ConflictBannerProps> = ({
   return (
     <div
       role="alert"
-      aria-live="polite"
+      aria-live="assertive"
       className="flex items-start justify-between gap-3 p-4 rounded-xl border border-destructive/40 bg-destructive/10 text-destructive animate-in fade-in slide-in-from-top-2 duration-200"
     >
       <div className="flex items-start gap-3">
@@ -27,7 +27,7 @@ export const ConflictBanner: React.FC<ConflictBannerProps> = ({
           </span>
           <span className="text-[11px] opacity-80 mt-1 flex items-center gap-1">
             <RefreshCw className="w-3 h-3 animate-spin" aria-hidden="true" />
-            Optimistic UI rollback executed. Classroom state restored to authoritative snapshot.
+            Demo reservation was rolled back; the sample schedule is unchanged.
           </span>
         </div>
       </div>

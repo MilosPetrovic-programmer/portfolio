@@ -26,10 +26,10 @@ gantt
     PHP/Domain Algorithm & Types         :         p3a, 2026-10-23, 2d
     Interactive Calendar Grid & Hooks    :         p3b, 2026-10-25, 3d
     Optimistic Concurrency & Conflict UI :         p3c, 2026-10-28, 2d
-    section Phase 4: Smart TV Sandbox
-    Canvas 2D / Scene Graph Engine       :         p4a, 2026-10-30, 3d
-    Spatial Navigation & Virtual Remote  :         p4b, 2026-11-02, 2d
-    Telemetry HUD (FPS/Memory Counters)  :         p4c, 2026-11-04, 2d
+    section Phase 4: React TV Navigation Demo
+    React TV Interface & Sample Carousel :         p4a, 2026-10-30, 3d
+    D-Pad Focus & Virtual Remote         :         p4b, 2026-11-02, 2d
+    React Demo Status Panel              :         p4c, 2026-11-04, 2d
     section Phase 5: Verification & Deploy
     Test Suite & Accessibility Audit     :         p5a, 2026-11-06, 3d
     Bundle Optimization & CI/CD Pipeline :         p5b, 2026-11-09, 2d
@@ -58,12 +58,12 @@ gantt
 * [ ] Construct interactive day/week calendar grid component with time-slot drag selection.
 * [ ] Add technical architecture modal displaying the PHP backend design and SQL transaction locks.
 
-### Phase 4: Smart TV LightningJS Interactive Sandbox
-* [ ] Build lightweight TypeScript 2D canvas scene graph engine in `src/services/tv-emulator/`.
-* [ ] Implement D-Pad spatial navigation state machine supporting `ArrowUp/Down/Left/Right`, `Enter`, and `Back`.
-* [ ] Develop on-screen SVG TV Remote Control with clickable buttons and active tactile states.
-* [ ] Implement memory-safe texture recycling and 60 FPS animation loop.
-* [ ] Add real-time telemetry HUD displaying active node ID, FPS, draw calls, and memory usage.
+### Phase 4: React-Based Smart TV Navigation Demo
+* [x] Build the TV-style interface with React DOM elements and sample movie data.
+* [x] Implement D-pad and keyboard navigation with virtual focus, `Enter`, and `Escape`.
+* [x] Add an on-screen remote control for pointer and touch interaction.
+* [x] Keep the focused carousel item visible during navigation.
+* [x] Show React application state without simulated device-performance metrics.
 
 ### Phase 5: Production Hardening, Quality Assurance & Deployment
 * [ ] Execute 100% strict TypeScript check (`npm run typecheck`).

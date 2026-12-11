@@ -8,7 +8,7 @@
 
 ## 1. Introduction & Core Philosophy
 
-This document defines the official engineering conventions, code architecture, and quality standards for the portfolio application and its interactive technical showcases (including **EduScheduler** and the **Smart TV LightningJS Emulator**).
+This document defines the official engineering conventions, code architecture, and quality standards for the portfolio application and its interactive technical showcases (including **EduScheduler** and the **React Smart TV Navigation Demo**).
 
 Every contributor and AI agent must adhere to three foundational pillars:
 1. **Predictability:** Code must behave deterministically, with all states (loading, empty, error, success) explicitly modeled and typed.
@@ -296,7 +296,7 @@ export class ValidationError extends AppError {
 ```
 
 ### 5.2. React Error Boundaries
-Wrap critical sections (such as the interactive EduScheduler calendar and the LightningJS TV canvas) in dedicated Error Boundaries that display graceful fallback UI with recovery actions.
+Wrap critical sections (such as the interactive EduScheduler calendar and the React TV navigation demo) in dedicated Error Boundaries that display graceful fallback UI with recovery actions.
 
 ---
 

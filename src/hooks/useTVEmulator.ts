@@ -1,79 +1,150 @@
-import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import {
-  STREAMING_CATALOG,
-  calculateNextFocus,
+  POPULAR_MOVIES,
+  calculateNextTVFocus,
+  type TVFocusState,
 } from '@/services/tv/spatialNavigationEngine';
 import type {
-  MediaItem,
-  MediaRow,
+  TVMovieItem,
+  TVNavSection,
   DPadDirection,
-  TVFocusCoordinates,
-  TVTelemetry,
+  TVDemoStatus,
 } from '@/types/smart-tv';
 
+const TV_NAV_LABELS: Readonly<Record<TVNavSection, string>> = {
+  home: 'Home',
+  movies: 'Movies',
+  tv: 'TV Shows',
+  settings: 'Settings',
+};
+
 export interface UseTVEmulatorReturn {
-  readonly catalog: readonly MediaRow[];
-  readonly focusCoords: TVFocusCoordinates;
-  readonly activeMedia: MediaItem;
-  readonly telemetry: TVTelemetry;
+  readonly movies: readonly TVMovieItem[];
+  readonly focusState: TVFocusState;
+  readonly activeMovie: TVMovieItem;
+  readonly demoStatus: TVDemoStatus;
   readonly isPoweredOn: boolean;
   readonly isKeyboardCapturing: boolean;
   readonly selectedNotification: string | null;
   readonly navigate: (direction: DPadDirection) => void;
+  readonly setMovieFocusIndex: (index: number) => void;
+  readonly setNavFocusSection: (section: TVNavSection) => void;
+  readonly syncMovieFocusIndex: (index: number) => void;
+  readonly syncNavFocusSection: (section: TVNavSection) => void;
   readonly selectCurrentItem: () => void;
   readonly togglePower: () => void;
   readonly toggleKeyboardCapture: () => void;
+  readonly handleKeyDown: (event: ReactKeyboardEvent<HTMLDivElement>) => void;
 }
 
 export function useTVEmulator(): UseTVEmulatorReturn {
-  const catalog = STREAMING_CATALOG;
-  const [focusCoords, setFocusCoords] = useState<TVFocusCoordinates>({
-    rowIndex: 0,
-    colIndex: 0,
+  const movies = POPULAR_MOVIES;
+  const [focusState, setFocusState] = useState<TVFocusState>({
+    zone: 'carousel',
+    movieIndex: 0,
+    navSection: 'home',
   });
   const [isPoweredOn, setIsPoweredOn] = useState<boolean>(true);
   const [isKeyboardCapturing, setIsKeyboardCapturing] = useState<boolean>(true);
-  const [lastAction, setLastAction] = useState<string>('INIT_BOOT');
+  const [lastAction, setLastAction] = useState<string>('DEMO_READY');
   const [selectedNotification, setSelectedNotification] = useState<string | null>(null);
+  const notificationTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const activeMedia = useMemo<MediaItem>(() => {
-    const activeRow = catalog[focusCoords.rowIndex] ?? catalog[0];
-    return (
-      activeRow?.items[focusCoords.colIndex] ??
-      activeRow?.items[0] ?? {
-        id: 'fallback',
-        title: 'Stream Preview',
-        category: 'General',
-        year: 2026,
-        rating: '5.0 ★',
-        duration: '1h 30m',
-        accentColor: 'from-blue-600 to-indigo-900',
+  useEffect(() => {
+    return () => {
+      if (notificationTimeoutRef.current !== null) {
+        clearTimeout(notificationTimeoutRef.current);
       }
-    );
-  }, [catalog, focusCoords.rowIndex, focusCoords.colIndex]);
+    };
+  }, []);
+
+  const activeMovie = useMemo<TVMovieItem>(() => {
+    return movies[focusState.movieIndex] ?? movies[0]!;
+  }, [movies, focusState.movieIndex]);
 
   const navigate = useCallback(
     (direction: DPadDirection): void => {
       if (!isPoweredOn) return;
-      setFocusCoords((prev) => calculateNextFocus(prev, direction, catalog));
+      setFocusState((prev) => calculateNextTVFocus(prev, direction, movies.length));
       setLastAction(`KEY_${direction.toUpperCase()}`);
     },
-    [isPoweredOn, catalog]
+    [isPoweredOn, movies.length]
   );
+
+  const navigateBack = useCallback((): void => {
+    if (!isPoweredOn) return;
+    setFocusState((prev) => calculateNextTVFocus(prev, 'back', movies.length));
+    setLastAction('KEY_BACK');
+  }, [isPoweredOn, movies.length]);
+
+  const setMovieFocusIndex = useCallback((index: number): void => {
+    setFocusState((prev) => ({
+      ...prev,
+      zone: 'carousel',
+      movieIndex: index,
+    }));
+    setLastAction('CLICK_CAROUSEL_POSTER');
+  }, []);
+
+  const setNavFocusSection = useCallback((section: TVNavSection): void => {
+    setFocusState((prev) => ({
+      ...prev,
+      zone: 'nav',
+      navSection: section,
+    }));
+    setLastAction(`CLICK_NAV_${section.toUpperCase()}`);
+  }, []);
+
+  const syncMovieFocusIndex = useCallback((index: number): void => {
+    setFocusState((prev) => ({
+      ...prev,
+      zone: 'carousel',
+      movieIndex: index,
+    }));
+  }, []);
+
+  const syncNavFocusSection = useCallback((section: TVNavSection): void => {
+    setFocusState((prev) => ({
+      ...prev,
+      zone: 'nav',
+      navSection: section,
+    }));
+  }, []);
 
   const selectCurrentItem = useCallback((): void => {
     if (!isPoweredOn) return;
-    setLastAction('KEY_ENTER_SELECT');
-    setSelectedNotification(`Playing: "${activeMedia.title}" (${activeMedia.rating})`);
-    setTimeout(() => {
+    const isMovieFocused = focusState.zone === 'carousel';
+    setLastAction(
+      isMovieFocused
+        ? 'KEY_ENTER_STREAM'
+        : `KEY_ENTER_NAV_${focusState.navSection.toUpperCase()}`
+    );
+    setSelectedNotification(
+      isMovieFocused
+        ? `Pokretanje: "${activeMovie.title}" (${activeMovie.rating}) • ${activeMovie.tag}`
+        : `Opening: ${TV_NAV_LABELS[focusState.navSection]}`
+    );
+    if (notificationTimeoutRef.current !== null) {
+      clearTimeout(notificationTimeoutRef.current);
+    }
+    notificationTimeoutRef.current = setTimeout(() => {
       setSelectedNotification(null);
+      notificationTimeoutRef.current = null;
     }, 3500);
-  }, [isPoweredOn, activeMedia]);
+  }, [isPoweredOn, activeMovie, focusState]);
 
   const togglePower = useCallback((): void => {
     setIsPoweredOn((prev) => {
       const next = !prev;
       setLastAction(next ? 'SYSTEM_POWER_ON' : 'SYSTEM_STANDBY');
+      if (!next) {
+        if (notificationTimeoutRef.current !== null) {
+          clearTimeout(notificationTimeoutRef.current);
+          notificationTimeoutRef.current = null;
+        }
+        setSelectedNotification(null);
+      }
       return next;
     });
   }, []);
@@ -82,11 +153,27 @@ export function useTVEmulator(): UseTVEmulatorReturn {
     setIsKeyboardCapturing((prev) => !prev);
   }, []);
 
-  // Global remote keyboard listeners
-  useEffect(() => {
-    if (!isKeyboardCapturing || !isPoweredOn) return;
+  const handleKeyDown = useCallback(
+    (event: ReactKeyboardEvent<HTMLDivElement>): void => {
+      if (!isKeyboardCapturing || !isPoweredOn) return;
 
-    const handleKeyDown = (event: KeyboardEvent): void => {
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        target.closest(
+          'input, textarea, select, [contenteditable="true"], a, [role="button"], [role="textbox"]'
+        )
+      ) {
+        return;
+      }
+
+      if (event.key === 'Enter' && target !== event.currentTarget) {
+        const isScreenFocusItem =
+          target instanceof HTMLElement &&
+          target.closest('[data-tv-focus-item]') !== null;
+        if (!isScreenFocusItem) return;
+      }
+
       switch (event.key) {
         case 'ArrowUp':
           event.preventDefault();
@@ -104,38 +191,49 @@ export function useTVEmulator(): UseTVEmulatorReturn {
           event.preventDefault();
           navigate('right');
           break;
+        case 'Escape':
+          event.preventDefault();
+          navigateBack();
+          break;
         case 'Enter':
           event.preventDefault();
           selectCurrentItem();
           break;
       }
-    };
+    },
+    [isKeyboardCapturing, isPoweredOn, navigate, navigateBack, selectCurrentItem]
+  );
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isKeyboardCapturing, isPoweredOn, navigate, selectCurrentItem]);
-
-  const telemetry: TVTelemetry = {
-    fps: isPoweredOn ? 60 : 0,
-    memoryUsageMB: isPoweredOn ? 42.4 : 0,
-    drawCalls: isPoweredOn ? 12 : 0,
-    activeNodeId: isPoweredOn ? activeMedia.id : 'STANDBY',
+  const demoStatus: TVDemoStatus = {
+    focusedArea: !isPoweredOn
+      ? 'Standby'
+      : focusState.zone === 'carousel'
+        ? 'Movie carousel'
+        : 'Screen navigation',
+    focusedItem: !isPoweredOn
+      ? 'Display off'
+      : focusState.zone === 'carousel'
+        ? activeMovie.title
+        : TV_NAV_LABELS[focusState.navSection],
     lastAction,
   };
 
   return {
-    catalog,
-    focusCoords,
-    activeMedia,
-    telemetry,
+    movies,
+    focusState,
+    activeMovie,
+    demoStatus,
     isPoweredOn,
     isKeyboardCapturing,
     selectedNotification,
     navigate,
+    setMovieFocusIndex,
+    setNavFocusSection,
+    syncMovieFocusIndex,
+    syncNavFocusSection,
     selectCurrentItem,
     togglePower,
     toggleKeyboardCapture,
+    handleKeyDown,
   };
 }

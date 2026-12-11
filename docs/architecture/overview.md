@@ -13,7 +13,7 @@ The architecture of this portfolio is designed to solve a dual challenge:
 2. Serve as a live, production-grade technical showcase that directly demonstrates the author's core expertise:
    - Modern React & TypeScript scalable architecture.
    - Enterprise backend integration (PHP REST APIs / EduScheduler).
-   - Constrained embedded systems & 10-foot UI architecture (Smart TV / LightningJS).
+   - Professional Smart TV experience (LightningJS) alongside a separate React navigation demo.
 
 Rather than relying on static mockups or screenshots, the architecture incorporates **interactive micro-applications** and **emulation layers** embedded directly into the frontend.
 
@@ -27,27 +27,27 @@ flowchart TB
         subgraph Presentation["Presentation Layer (components/)"]
             Shell["App Shell & Navigation"]
             EduUI["EduScheduler Interactive Grid"]
-            TVUI["Smart TV LightningJS Emulator"]
+            TVUI["React Smart TV Navigation Demo"]
             DocViewer["Architectural Dossier Viewer"]
         end
 
         subgraph Domain["Domain & Orchestration Layer (hooks/)"]
             UseScheduler["useEduScheduler (Conflict Engine)"]
-            UseSpatial["useSpatialNavigation (TV D-Pad)"]
+            UseSpatial["useTVEmulator (TV D-Pad)"]
             UseTheme["useTheme (Tokens & Modes)"]
         end
 
         subgraph Infrastructure["Infrastructure & Services Layer (services/)"]
             ApiClient["ApiClient (Typed HTTP / Abort)"]
             ScheduleEngine["ScheduleConflictEngine (Interval Trees)"]
-            TVRenderer["TVCanvasRenderer (2D WebGL/Canvas)"]
+            TVFocus["TV focus and navigation logic"]
             StorageAdapter["LocalStorageAdapter (Typed)"]
         end
     end
 
     subgraph External["External Services & APIs"]
         BackendAPI["EduScheduler Backend (PHP 8.x REST API)"]
-        StaticCDN["Asset CDN & WebGL Shaders"]
+        StaticCDN["Static Portfolio Assets"]
     end
 
     Shell --> Presentation
@@ -81,8 +81,8 @@ The application is strictly partitioned into three decoupled horizontal layers:
 * **Role:** Pure TypeScript logic handling network transport, computational algorithms, hardware interfaces, and storage.
 * **Characteristics:**
   - **Zero React dependencies:** Can be tested in standalone Node/Vitest environments.
-  - Encapsulates scheduling interval trees for clash detection.
-  - Encapsulates WebGL/Canvas render loops and texture pools for the Smart TV engine.
+  - Performs simple time-overlap checks for the in-memory EduScheduler portfolio demo; it does not implement an interval tree.
+  - Supplies the pure focus-transition logic used by the React TV navigation demo.
   - Implements defensive error handling and network resilience.
 
 ---
@@ -90,18 +90,14 @@ The application is strictly partitioned into three decoupled horizontal layers:
 ## 4. Key Architectural Subsystems
 
 ### 4.1. EduScheduler Interactive Module
-* **Backend Origin:** Built originally with PHP 8.x, PSR-12 compliant, with typed REST endpoints and MySQL storage.
-* **In-Portfolio Implementation:**
-  - Client-side interval tree conflict detection engine simulating backend validation logic.
-  - Optional live demo mode connecting to a real PHP backend or executing against high-fidelity mock service workers.
-  - Demonstrates optimistic concurrency: Reservations update immediately in the UI; if a conflict or server 409 occurs, the state rolls back with an accessible warning toast.
+* **Original master's project:** A classroom reservation and scheduling web application with a React frontend, PHP backend, and MariaDB 10.4 database.
+* **In-Portfolio Demo:** A separate React interface backed by an in-memory reservation service. It uses sample data, checks time overlaps, and can simulate a conflict; it does not connect to the original backend or database.
+* **Scope:** The portfolio demo illustrates the reservation workflow and conflict feedback. It does not implement an interval tree, live backend validation, or institutional bookings.
 
-### 4.2. Smart TV LightningJS Interactive Sandbox
-* **Embedded Challenge:** Connected TV devices (Samsung Tizen, LG webOS, Comcast X1) possess limited CPU and memory; the DOM is too slow for 60fps animations.
-* **In-Portfolio Implementation:**
-  - Renders a dedicated `<canvas>` element driven by LightningJS rendering paradigms (or an optimized Canvas2D/WebGL tree).
-  - Emulates 10-foot UI spatial navigation: arrow keys simulate the remote control D-Pad.
-  - Focus state machine: Nodes manage focus transitions deterministically, recycling textures and keeping draw calls within strict budgets.
+### 4.2. Smart TV Navigation Demo (React)
+* **Professional Experience:** LightningJS 2/3, Blits, SolidJS, and Smart TV application development come from the Shindiri Studio internship.
+* **In-Portfolio Implementation:** The demonstration uses React DOM elements and TypeScript. It showcases virtual focus, D-pad and keyboard input, simulated screen navigation, and an auto-scrolling sample movie carousel.
+* **Measurement Boundary:** The demo does not run in a LightningJS/SolidJS or physical TV runtime and does not collect FPS, memory, draw-call, or hardware measurements.
 
 ---
 
@@ -110,4 +106,4 @@ The application is strictly partitioned into three decoupled horizontal layers:
 * **Zero `any` Typing:** Maximum compiler strictness eliminates entire classes of runtime exceptions.
 * **Content Security Policy (CSP):** Strict nonce-based scripts and restricted connect-src directives.
 * **Bundle Budget:** Core bundle kept under **120 KB gzipped** using route-level code splitting (`React.lazy`) and modern tree-shaking via Vite.
-* **Frame Budget:** 60 FPS (16.6ms per frame) maintained across interactive calendar drag operations and TV canvas transitions.
+* **Performance Claims:** Browser and device performance claims require repeatable measurements with documented test conditions.

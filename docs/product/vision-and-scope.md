@@ -12,8 +12,8 @@ The primary mission of this portfolio is to serve as a **living technical dossie
 
 Unlike typical portfolio websites that rely on superficial aesthetic templates, this application is engineered as an interactive technical artifact. It showcases the rare convergence of three distinct competencies:
 1. **Modern Enterprise Web Architecture:** React 19, strict TypeScript, Tailwind CSS, modular component design, and zero-defect code quality.
-2. **Full-Stack Systems Engineering:** Deep understanding of backend services, REST APIs, domain algorithms, and database concurrency (demonstrated via **EduScheduler** in PHP/MySQL & React).
-3. **High-Performance Embedded Graphics:** Specialized mastery of **Smart TV & 10-foot UI development** using **LightningJS** (WebGL/Canvas 2D render trees, 60fps budgets, spatial navigation, and memory constraints).
+2. **Full-Stack Project Experience:** React frontend, PHP backend, and MariaDB 10.4 database use demonstrated in the completed **EduScheduler** master's project.
+3. **Smart TV Development:** Professional internship experience with LightningJS and related technologies, accompanied by a separate React demo of TV-style navigation and interaction.
 
 ---
 
@@ -29,8 +29,8 @@ Unlike typical portfolio websites that rely on superficial aesthetic templates, 
 │ 2. Staff / Principal Frontend Engineers & Tech Leads        │
 │    - Focus: Code elegance, strict typing, modularity        │
 ├─────────────────────────────────────────────────────────────┤
-│ 3. Specialized Embedded / Connected TV Engineering Teams    │
-│    - Focus: 10-foot UI, LightningJS, memory optimization    │
+│ 3. Frontend / Smart TV Hiring Teams                         │
+│    - Focus: React skills and accurately presented TV work   │
 ├─────────────────────────────────────────────────────────────┤
 │ 4. Executive Technical Recruiters                           │
 │    - Focus: Clear project impact, technology stack, metrics │
@@ -44,15 +44,13 @@ Unlike typical portfolio websites that rely on superficial aesthetic templates, 
 ### 3.1. In-Scope Features
 * **Hero & Professional Narrative:** High-impact introduction articulating core engineering capabilities and design principles.
 * **Interactive Showcase 1 — EduScheduler Interactive Sandbox:**
-  - Live interactive reservation calendar with drag-to-select time slots.
-  - Client-side interval collision detection engine mirroring backend rules.
-  - Conflict resolution flows demonstrating optimistic updates and rollback handling.
-  - Architectural breakdown of the PHP REST backend and MySQL interval indexing.
-* **Interactive Showcase 2 — Smart TV LightningJS Sandbox:**
-  - Live 16:9 Canvas viewport emulating a connected TV application.
-  - Interactive D-Pad remote control supporting arrow key and mouse navigation.
-  - Performance telemetry HUD (real-time FPS, draw calls, memory allocation).
-  - Deep-dive technical explanations of 10-foot UI constraints.
+  - The completed master's project supports classroom selection, timetable viewing, reservation management, and administrative functionality.
+  - The separate portfolio demo uses in-memory sample reservations and a simple time-overlap check.
+  - Simulated conflicts demonstrate the interface response; the demo is not connected to the original PHP backend or MariaDB database.
+* **Interactive Showcase 2 — Smart TV Navigation Demo (React):**
+  - React-based browser interface styled as a TV screen.
+  - D-pad and keyboard input, virtual focus, simulated screen navigation, and a sample movie carousel.
+  - Demo status reflects React application state; no device telemetry or hardware benchmarks are collected.
 * **Architecture & Engineering Dossier:** Integrated reader for system ADRs, design patterns, and code standards.
 * **Responsive & Accessible Design:** Flawless rendering from mobile phones to 4K desktop displays with WCAG 2.1 AA accessibility.
 
@@ -66,6 +64,6 @@ Unlike typical portfolio websites that rely on superficial aesthetic templates, 
 ## 4. Key Performance Indicators (KPIs)
 
 * **Performance:** Lighthouse score of **98+** across Performance, Accessibility, Best Practices, and SEO.
-* **Frame Rate:** Consistent **60 FPS** during all animations and canvas interactions.
+* **Performance:** Publish browser or device performance claims only when supported by repeatable measurements and identified test conditions.
 * **Type Strictness:** **100% strict TypeScript** with zero `any` types.
 * **Bundle Size:** Initial client JavaScript payload `< 120 KB` (brotli/gzip).

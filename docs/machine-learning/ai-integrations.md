@@ -11,7 +11,7 @@
 As an innovative Senior Frontend Architect and Systems Engineer, incorporating machine learning capabilities into the portfolio provides a concrete demonstration of forward-looking AI integration.
 
 The AI integration layer is designed not as a generic chat wrapper, but as an **embedded Technical Dossier Intelligence System**:
-1. **Semantic Project & Architectural Search:** Enables engineering recruiters and hiring managers to execute semantic queries against technical case studies, ADRs, and source code patterns (e.g., *"Show me how race conditions were resolved in EduScheduler"* or *"How was texture memory recycled in LightningJS?"*).
+1. **Semantic Project & Architectural Search:** Enables engineering recruiters and hiring managers to execute semantic queries against technical case studies, ADRs, and source code patterns (e.g., *"Show me how race conditions were resolved in EduScheduler"* or *"How does the React TV demo manage virtual focus?"*).
 2. **Interactive AI Technical Assistant:** A streamed conversational interface grounded strictly in the portfolio's architectural documentation, ensuring 100% truthful, hallucination-free technical responses.
 3. **Defensive Edge & Client Architecture:** Zero degradation of Core Web Vitals, graceful offline fallbacks, and strict input/output sanitization.
 

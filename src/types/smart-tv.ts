@@ -2,32 +2,24 @@ export type DPadDirection = 'up' | 'down' | 'left' | 'right';
 
 export type KeyAction = DPadDirection | 'enter' | 'back';
 
-export interface MediaItem {
+export type TVNavSection = 'home' | 'movies' | 'tv' | 'settings';
+
+export interface TVMovieItem {
   readonly id: string;
   readonly title: string;
-  readonly category: string;
+  readonly overview: string;
+  readonly genre: string;
   readonly year: number;
   readonly rating: string;
   readonly duration: string;
   readonly badge?: string;
+  readonly backdropGradient: string;
   readonly accentColor: string;
+  readonly tag: string;
 }
 
-export interface MediaRow {
-  readonly id: string;
-  readonly title: string;
-  readonly items: readonly MediaItem[];
-}
-
-export interface TVTelemetry {
-  readonly fps: number;
-  readonly memoryUsageMB: number;
-  readonly drawCalls: number;
-  readonly activeNodeId: string;
+export interface TVDemoStatus {
+  readonly focusedArea: 'Movie carousel' | 'Screen navigation' | 'Standby';
+  readonly focusedItem: string;
   readonly lastAction: string;
-}
-
-export interface TVFocusCoordinates {
-  readonly rowIndex: number;
-  readonly colIndex: number;
 }

@@ -55,3 +55,21 @@
     font-feature-settings: 'rlig' 1, 'calt' 1;
   }
 }
+
+.tv-poster-carousel {
+  scrollbar-color: #64748b transparent;
+  scrollbar-width: thin;
+}
+
+.tv-poster-carousel::-webkit-scrollbar {
+  height: 4px;
+}
+
+.tv-poster-carousel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tv-poster-carousel::-webkit-scrollbar-thumb {
+  background-color: #64748b;
+  border-radius: 9999px;
+}

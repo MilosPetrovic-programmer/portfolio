@@ -8,7 +8,7 @@
 
 ## 1. Testing Philosophy
 
-Testing is not treated as a post-implementation chore; it is an architectural contract ensuring that complex domain logic—such as **interval collision math** and **spatial focus trees**—remains 100% regression-free.
+Testing is not treated as a post-implementation chore; it is an architectural contract for behaviors such as **reservation overlap checks** and **spatial navigation**.
 
 ### The Testing Pyramid
 ```
@@ -19,7 +19,7 @@ Testing is not treated as a post-implementation chore; it is an architectural co
   /------------\
  /  Hook Tests  \  renderHook: Asynchronous state flows & optimistic updates (30% of tests)
 /----------------\
-/   Unit Tests   \ Vitest: Pure algorithms, interval trees, spatial math (40% of tests)
+/   Unit Tests   \ Vitest: Pure overlap checks, time calculations, spatial math (40% of tests)
 ------------------
 ```
 
