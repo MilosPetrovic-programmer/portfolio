@@ -49,16 +49,16 @@ export const TimetableGrid: React.FC<TimetableGridProps> = ({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-col gap-1 pb-1 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <span className="flex items-center gap-1.5 font-medium">
+        <span lang="sr-Latn" className="flex items-center gap-1.5 font-medium">
           <Clock className="w-3.5 h-3.5" aria-hidden="true" />
           Nedeljni Raspored Nastave (08:15 - 20:00)
         </span>
-        <span className="text-[11px] font-mono">
+        <span lang="sr-Latn" className="text-[11px] font-mono">
           Izabrani termin: <strong className="text-primary">{selectedDay} {selectedPeriod.timeRange}</strong>
         </span>
       </div>
 
-      <p className="flex items-center gap-1.5 text-xs text-muted-foreground sm:hidden">
+      <p lang="sr-Latn" className="flex items-center gap-1.5 text-xs text-muted-foreground sm:hidden">
         <span className="font-semibold text-primary">{selectedRoomName}</span>
         <span aria-hidden="true">•</span>
         <span>{selectedDay}</span>
@@ -80,7 +80,7 @@ export const TimetableGrid: React.FC<TimetableGridProps> = ({
         aria-label="Weekly timetable. Scroll horizontally to view all weekdays."
         className="max-w-full touch-pan-x overflow-x-auto overscroll-x-contain rounded-xl border border-border/80 bg-surface/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
-        <table className="w-full text-left border-collapse min-w-[700px]">
+        <table lang="sr-Latn" className="w-full text-left border-collapse min-w-[700px]">
           <thead>
             <tr className="border-b border-border/80 bg-surface/90 text-[11px] font-mono text-muted-foreground">
               <th className="sticky left-0 z-30 w-28 border-r border-border/70 bg-surface py-2.5 px-3">
@@ -125,7 +125,9 @@ export const TimetableGrid: React.FC<TimetableGridProps> = ({
                           </div>
                           <div className="flex items-center gap-1 text-[10px] opacity-80 mt-1">
                             <User className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
-                            <span className="truncate">{booking.professorName}</span>
+                            <span lang="en" className="truncate">
+                              {booking.professorName}
+                            </span>
                           </div>
                         </div>
                       </td>

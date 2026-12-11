@@ -31,6 +31,7 @@ describe('RoomSelector', () => {
     );
 
     expect(container.querySelector('.grid-cols-2')).toBeInTheDocument();
+    expect(container.firstElementChild).toHaveAttribute('lang', 'sr-Latn');
 
     const floorButton = screen.getByRole('button', { name: 'II Sprat' });
     expect(floorButton).toHaveClass('min-h-11', 'whitespace-nowrap');

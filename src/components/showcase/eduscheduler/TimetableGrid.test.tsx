@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  INITIAL_ATVSS_RESERVATIONS,
   TIMETABLE_PERIODS,
   WEEK_DAYS,
 } from '@/services/eduscheduler/reservationService';
@@ -27,6 +28,11 @@ describe('TimetableGrid', () => {
     const tableRegion = screen.getByRole('region', {
       name: /Weekly timetable/i,
     });
+    expect(screen.getByRole('table')).toHaveAttribute('lang', 'sr-Latn');
+    expect(screen.getByText(/Nedeljni Raspored Nastave/)).toHaveAttribute(
+      'lang',
+      'sr-Latn'
+    );
     expect(tableRegion).toHaveClass('overflow-x-auto', 'overscroll-x-contain');
     expect(screen.getByRole('columnheader', { name: 'Vreme' })).toHaveClass(
       'sticky',
@@ -87,5 +93,30 @@ describe('TimetableGrid', () => {
     });
     fireEvent(window, new Event('resize'));
     expect(screen.queryByText('Swipe to view more')).not.toBeInTheDocument();
+  });
+
+  it('marks the English professor placeholder with its own language', () => {
+    const reservation = INITIAL_ATVSS_RESERVATIONS[0];
+    const selectedPeriod = TIMETABLE_PERIODS[0];
+    if (!reservation || !selectedPeriod) {
+      throw new Error('Timetable fixtures are missing');
+    }
+
+    render(
+      <TimetableGrid
+        weekDays={WEEK_DAYS}
+        periods={TIMETABLE_PERIODS}
+        reservations={[reservation]}
+        selectedRoomName={reservation.roomName}
+        selectedDay={reservation.day}
+        selectedPeriod={selectedPeriod}
+        onSelectSlot={() => undefined}
+      />
+    );
+
+    expect(screen.getByText('Sample Professor')).toHaveAttribute(
+      'lang',
+      'en'
+    );
   });
 });

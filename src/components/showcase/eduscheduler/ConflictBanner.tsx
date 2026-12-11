@@ -21,9 +21,9 @@ export const ConflictBanner: React.FC<ConflictBannerProps> = ({
       <div className="flex items-start gap-3">
         <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
         <div className="flex flex-col text-sm">
-          <span className="font-semibold">{message}</span>
+          <span lang="sr-Latn" className="font-semibold">{message}</span>
           <span className="text-xs opacity-90 mt-0.5">
-            Conflicting event: <strong>{conflictingTitle}</strong>
+            Conflicting event: <strong lang="sr-Latn">{conflictingTitle}</strong>
           </span>
           <span className="text-[11px] opacity-80 mt-1 flex items-center gap-1">
             <RefreshCw className="w-3 h-3 animate-spin" aria-hidden="true" />

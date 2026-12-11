@@ -82,7 +82,7 @@ export const EduSchedulerWidget: React.FC = () => {
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={resetSchedule} className="h-11 gap-1.5 px-3 text-xs">
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            Resetuj Raspored
+            <span lang="sr-Latn">Resetuj Raspored</span>
           </Button>
         </div>
       </div>
@@ -117,7 +117,7 @@ export const EduSchedulerWidget: React.FC = () => {
           className="flex items-center gap-2 p-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 text-sm"
         >
           <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>{successMessage}</span>
+          <span lang="sr-Latn">{successMessage}</span>
         </div>
       ) : null}
 
@@ -138,11 +138,12 @@ export const EduSchedulerWidget: React.FC = () => {
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 pt-3 border-t border-border/60">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <label htmlFor="subject-title" className="text-xs font-medium text-muted-foreground">
+            <label htmlFor="subject-title" lang="sr-Latn" className="text-xs font-medium text-muted-foreground">
               Predmet / Aktivnost:
             </label>
             <input
               id="subject-title"
+              lang="sr-Latn"
               type="text"
               value={subjectTitle}
               onChange={(e) => setSubjectTitle(e.target.value)}
@@ -160,12 +161,12 @@ export const EduSchedulerWidget: React.FC = () => {
             }`}
           >
             <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
-            Simuliraj demo konflikt
+            <span lang="sr-Latn">Simuliraj demo konflikt</span>
           </button>
         </div>
 
         <div className="flex items-center gap-3 justify-end">
-          <div className="text-xs text-muted-foreground text-right hidden sm:block font-mono">
+          <div lang="sr-Latn" className="text-xs text-muted-foreground text-right hidden sm:block font-mono">
             {selectedRoom.code} • {selectedDay} • {selectedPeriod.timeRange}
           </div>
           <Button
@@ -180,7 +181,7 @@ export const EduSchedulerWidget: React.FC = () => {
             ) : (
               <CalendarPlus className="w-4 h-4" aria-hidden="true" />
             )}
-            Rezerviši Termin
+            <span lang="sr-Latn">Rezerviši Termin</span>
           </Button>
         </div>
       </div>

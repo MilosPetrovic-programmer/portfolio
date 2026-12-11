@@ -36,7 +36,7 @@ export const RoomSelector: React.FC<RoomSelectorProps> = ({
   onSelectRoom,
 }) => {
   return (
-    <div className="flex flex-col gap-4">
+    <div lang="sr-Latn" className="flex flex-col gap-4">
       {/* Floor Selection Tabs */}
       <div className="flex flex-col items-start gap-2 border-b border-border/60 pb-2 sm:flex-row sm:items-center">
         <span className="flex items-center gap-1 text-xs font-mono text-muted-foreground sm:mr-1">

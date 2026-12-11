@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { reservationService } from '@/services/eduscheduler/reservationService';
 import { EduSchedulerWidget } from './EduSchedulerWidget';
 
@@ -25,5 +25,39 @@ describe('EduSchedulerWidget', () => {
     expect(
       screen.queryByText(/Prof\. Miloš Petrović|Prof\. dr Milan Simić|Jovan Marković/)
     ).not.toBeInTheDocument();
+  });
+
+  it('marks Serbian controls with their language for assistive technology', async () => {
+    render(<EduSchedulerWidget />);
+    await screen.findAllByText('Sample Professor');
+
+    expect(screen.getByText('Resetuj Raspored')).toHaveAttribute(
+      'lang',
+      'sr-Latn'
+    );
+    expect(screen.getByLabelText('Predmet / Aktivnost:')).toHaveAttribute(
+      'lang',
+      'sr-Latn'
+    );
+    expect(screen.getByText('Simuliraj demo konflikt')).toHaveAttribute(
+      'lang',
+      'sr-Latn'
+    );
+    expect(screen.getByText('Rezerviši Termin')).toHaveAttribute(
+      'lang',
+      'sr-Latn'
+    );
+  });
+
+  it('marks the Serbian conflict message and event title with their language', async () => {
+    render(<EduSchedulerWidget />);
+    await screen.findAllByText('Sample Professor');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Simuliraj demo konflikt' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Rezerviši Termin' }));
+
+    const conflictAlert = await screen.findByRole('alert');
+    expect(conflictAlert.querySelector('span[lang="sr-Latn"]')).toBeInTheDocument();
+    expect(conflictAlert.querySelector('strong[lang="sr-Latn"]')).toBeInTheDocument();
   });
 });

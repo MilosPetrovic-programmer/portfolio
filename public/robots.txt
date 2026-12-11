@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://portfolio-milos-petrovic.vercel.app/sitemap.xml
