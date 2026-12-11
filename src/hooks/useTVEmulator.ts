@@ -3,6 +3,7 @@ import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import {
   POPULAR_MOVIES,
   calculateNextTVFocus,
+  type TVNavigationOrientation,
   type TVFocusState,
 } from '@/services/tv/spatialNavigationEngine';
 import type {
@@ -19,6 +20,21 @@ const TV_NAV_LABELS: Readonly<Record<TVNavSection, string>> = {
   tv: 'TV Shows',
   settings: 'Settings',
 };
+
+const TV_DESKTOP_MEDIA_QUERY = '(min-width: 40rem)';
+
+function getNavigationOrientation(): TVNavigationOrientation {
+  if (
+    typeof window === 'undefined' ||
+    typeof window.matchMedia !== 'function'
+  ) {
+    return 'vertical';
+  }
+
+  return window.matchMedia(TV_DESKTOP_MEDIA_QUERY).matches
+    ? 'vertical'
+    : 'horizontal';
+}
 
 export interface UseTVEmulatorReturn {
   readonly movies: readonly TVMovieItem[];
@@ -68,7 +84,15 @@ export function useTVEmulator(): UseTVEmulatorReturn {
   const navigate = useCallback(
     (direction: DPadDirection): void => {
       if (!isPoweredOn) return;
-      setFocusState((prev) => calculateNextTVFocus(prev, direction, movies.length));
+      const navigationOrientation = getNavigationOrientation();
+      setFocusState((prev) =>
+        calculateNextTVFocus(
+          prev,
+          direction,
+          movies.length,
+          navigationOrientation
+        )
+      );
       setLastAction(`KEY_${direction.toUpperCase()}`);
     },
     [isPoweredOn, movies.length]

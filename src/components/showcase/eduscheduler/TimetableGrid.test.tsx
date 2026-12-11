@@ -34,6 +34,7 @@ describe('TimetableGrid', () => {
       'sr-Latn'
     );
     expect(tableRegion).toHaveClass('overflow-x-auto', 'overscroll-x-contain');
+    expect(tableRegion).not.toHaveClass('touch-pan-x');
     expect(screen.getByRole('columnheader', { name: 'Vreme' })).toHaveClass(
       'sticky',
       'left-0'

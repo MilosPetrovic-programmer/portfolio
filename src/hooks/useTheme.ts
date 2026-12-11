@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useLayoutEffect, useCallback } from 'react';
 import type { ThemeMode } from '@/types/system';
 
 export interface UseThemeReturn {
@@ -10,18 +10,27 @@ export interface UseThemeReturn {
 
 export function useTheme(): UseThemeReturn {
   const [theme, setThemeState] = useState<ThemeMode>(() => {
-    if (typeof window === 'undefined') return 'dark';
-    const stored = window.localStorage.getItem('theme-mode');
-    if (stored === 'light' || stored === 'dark' || stored === 'system') {
-      return stored;
-    }
-    return 'dark';
+    if (typeof document === 'undefined') return 'dark';
+    const bootstrappedTheme = document.documentElement.dataset.themeMode;
+    return bootstrappedTheme === 'light' ||
+      bootstrappedTheme === 'dark' ||
+      bootstrappedTheme === 'system'
+      ? bootstrappedTheme
+      : 'dark';
   });
 
-  const [isDark, setIsDark] = useState<boolean>(true);
-
-  useEffect(() => {
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    if (typeof document === 'undefined') return theme === 'dark';
     const root = document.documentElement;
+    return root.dataset.themeMode === theme
+      ? root.classList.contains('dark')
+      : theme === 'dark';
+  });
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (root.dataset.themeMode === theme) return;
+
     const hasMatchMedia = typeof window !== 'undefined' && typeof window.matchMedia === 'function';
     const mediaQuery = hasMatchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
@@ -34,12 +43,10 @@ export function useTheme(): UseThemeReturn {
 
     const appliedDark = resolveDark();
     setIsDark(appliedDark);
+    root.dataset.themeMode = theme;
+    root.style.colorScheme = appliedDark ? 'dark' : 'light';
 
-    if (appliedDark) {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
+    root.classList.toggle('dark', appliedDark);
 
     try {
       window.localStorage.setItem('theme-mode', theme);

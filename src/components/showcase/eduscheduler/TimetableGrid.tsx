@@ -78,7 +78,7 @@ export const TimetableGrid: React.FC<TimetableGridProps> = ({
         tabIndex={0}
         role="region"
         aria-label="Weekly timetable. Scroll horizontally to view all weekdays."
-        className="max-w-full touch-pan-x overflow-x-auto overscroll-x-contain rounded-xl border border-border/80 bg-surface/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-border/80 bg-surface/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <table lang="sr-Latn" className="w-full text-left border-collapse min-w-[700px]">
           <thead>

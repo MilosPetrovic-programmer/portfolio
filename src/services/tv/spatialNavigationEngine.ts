@@ -97,10 +97,13 @@ export interface TVFocusState {
   readonly navSection: TVNavSection;
 }
 
+export type TVNavigationOrientation = 'horizontal' | 'vertical';
+
 export function calculateNextTVFocus(
   current: TVFocusState,
   direction: Exclude<KeyAction, 'enter'>,
-  movieCount: number
+  movieCount: number,
+  navigationOrientation: TVNavigationOrientation = 'vertical'
 ): TVFocusState {
   if (direction === 'back') {
     return {
@@ -112,16 +115,25 @@ export function calculateNextTVFocus(
   if (current.zone === 'carousel') {
     switch (direction) {
       case 'left':
-        if (current.movieIndex === 0) {
+        if (
+          current.movieIndex === 0 &&
+          navigationOrientation === 'vertical'
+        ) {
           return { ...current, zone: 'nav' };
         }
-        return { ...current, movieIndex: current.movieIndex - 1 };
+        return {
+          ...current,
+          movieIndex: Math.max(0, current.movieIndex - 1),
+        };
       case 'right':
         return {
           ...current,
           movieIndex: Math.min(movieCount - 1, current.movieIndex + 1),
         };
       case 'up':
+        return navigationOrientation === 'horizontal'
+          ? { ...current, zone: 'nav' }
+          : current;
       case 'down':
         return current;
     }
@@ -130,6 +142,27 @@ export function calculateNextTVFocus(
   // Zone is 'nav'
   const navSections: readonly TVNavSection[] = ['home', 'movies', 'tv', 'settings'];
   const currentIndex = navSections.indexOf(current.navSection);
+
+  if (navigationOrientation === 'horizontal') {
+    switch (direction) {
+      case 'left':
+        return {
+          ...current,
+          navSection: navSections[Math.max(0, currentIndex - 1)] ?? 'home',
+        };
+      case 'right':
+        return {
+          ...current,
+          navSection:
+            navSections[Math.min(navSections.length - 1, currentIndex + 1)] ??
+            'settings',
+        };
+      case 'down':
+        return { ...current, zone: 'carousel' };
+      case 'up':
+        return current;
+    }
+  }
 
   switch (direction) {
     case 'up':

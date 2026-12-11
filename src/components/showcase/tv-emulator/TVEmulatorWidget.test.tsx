@@ -1,7 +1,28 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TVEmulatorWidget } from './TVEmulatorWidget';
+
+function mockMatchMedia(matchesQuery: (query: string) => boolean) {
+  return vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+    matches: matchesQuery(query),
+    media: query,
+    onchange: null,
+    addListener: (): void => {},
+    removeListener: (): void => {},
+    addEventListener: (): void => {},
+    removeEventListener: (): void => {},
+    dispatchEvent: (): boolean => false,
+  }));
+}
+
+beforeEach(() => {
+  mockMatchMedia((query) => query === '(min-width: 40rem)');
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 const mockCarouselLayout = (viewportWidth: number) => {
   const carousel = screen.getByRole('region', {
@@ -82,6 +103,50 @@ describe('TVEmulatorWidget keyboard focus', () => {
     expect(screen.getByRole('heading', { name: 'The Wild Robot' })).toBeVisible();
     expect(wildRobotPoster).toHaveClass('ring-primary');
     expect(emulator).toHaveFocus();
+  });
+
+  it('navigates vertically into the mobile navigation using keyboard and remote controls', async () => {
+    const matchMedia = mockMatchMedia(() => false);
+
+    try {
+      const user = userEvent.setup();
+      render(<TVEmulatorWidget />);
+
+      const emulator = screen.getByRole('group', {
+        name: 'Smart TV emulator',
+      });
+      emulator.focus();
+      await user.keyboard('{ArrowUp}');
+
+      expect(screen.getByRole('button', { name: 'Home' })).toHaveAttribute(
+        'aria-current',
+        'location'
+      );
+
+      await user.keyboard('{ArrowRight}');
+      expect(screen.getByRole('button', { name: 'Movies' })).toHaveAttribute(
+        'aria-current',
+        'location'
+      );
+
+      await user.keyboard('{ArrowDown}');
+      expect(
+        screen.getByRole('button', { name: /Venom: The Last Dance/ })
+      ).toHaveAttribute('aria-current', 'true');
+
+      await user.click(screen.getByRole('button', { name: 'Remote Up' }));
+      expect(screen.getByRole('button', { name: 'Movies' })).toHaveAttribute(
+        'aria-current',
+        'location'
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Remote Down' }));
+      expect(
+        screen.getByRole('button', { name: /Venom: The Last Dance/ })
+      ).toHaveAttribute('aria-current', 'true');
+    } finally {
+      matchMedia.mockRestore();
+    }
   });
 
   it('keeps D-pad navigation working after a poster receives DOM focus', async () => {
